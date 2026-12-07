@@ -32,14 +32,15 @@ from dotenv import load_dotenv
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
 
 SCAN_KEYS = [
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
+    k.strip()
+    for k in [
+        os.getenv("GEMINI_API_KEY", ""),
+        os.getenv("GEMINI_SCAN_KEY_1", ""),
+        os.getenv("GEMINI_SCAN_KEY_2", ""),
+        os.getenv("GEMINI_SCAN_KEY_3", ""),
+    ]
+    if k and k.strip()
 ]
-SCAN_KEYS = [k for k in SCAN_KEYS if k]
 
 if not SCAN_KEYS:
     raise RuntimeError("No Gemini API keys found — paste keys into SCAN_KEYS above")

@@ -34,7 +34,7 @@ import { getCache, setCache } from './server/lib/redis.js';
 // Shared Logic
 import { calculateScoreAndRating } from './shared/scoring.js';
 import { buildSystemPrompt, buildPillarPrompt } from './server/prompts.js';
-import { applyConsistencyCrossCheck, sanitizeCitations, updatePillarConfidence } from './server/postprocess.js';
+import { applyConsistencyCrossCheck, applyDeterministicRules, sanitizeCitations, updatePillarConfidence } from './server/postprocess.js';
 
 // Cache version gate: bump this string whenever the detection pipeline changes.
 // Any cached result missing this version is automatically rejected and re-scanned.
@@ -503,6 +503,10 @@ app.post('/api/analyze', authMiddleware, async (req, res) => {
 
         const crossCheckConfirmed = applyConsistencyCrossCheck(aggregatedPillars, text);
         updatePillarConfidence(aggregatedPillars, crossCheckConfirmed, text);
+        const clearedByRules = applyDeterministicRules(aggregatedPillars);
+        if (clearedByRules.length > 0) {
+            console.log(`[TLDR Shield] D1-D7 rules cleared FPs: ${clearedByRules.join(', ')}`);
+        }
 
         // FIX #2: Emit Step 4 status — "Calculating Score"
         res.write(`data: ${JSON.stringify({ status: 'calculating score...' })}\n\n`);

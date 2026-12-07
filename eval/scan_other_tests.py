@@ -35,16 +35,21 @@ from bs4 import BeautifulSoup
 
 # ── Paste your fresh API keys here ───────────────────────────────────────────
 
-SCAN_KEYS = [
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-    "REDACTED_GEMINI_API_KEY",
-]
+import os
+from dotenv import load_dotenv
 
-SCAN_KEYS = [k for k in SCAN_KEYS if k]
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
+
+SCAN_KEYS = [
+    k.strip()
+    for k in [
+        os.getenv("GEMINI_API_KEY", ""),
+        os.getenv("GEMINI_SCAN_KEY_1", ""),
+        os.getenv("GEMINI_SCAN_KEY_2", ""),
+        os.getenv("GEMINI_SCAN_KEY_3", ""),
+    ]
+    if k and k.strip()
+]
 
 if not SCAN_KEYS:
     raise RuntimeError("No Gemini API keys found in .env — set GEMINI_SCAN_KEY_1..3 and GEMINI_UTIL_KEY_1..3")

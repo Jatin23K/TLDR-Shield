@@ -39,8 +39,15 @@ import time
 from bs4 import BeautifulSoup
 
 # ── API Keys ──────────────────────────────────────────────────────────────────
+import os
+from dotenv import load_dotenv
+
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
+
 SCAN_KEYS = [
-    "REDACTED_GEMINI_API_KEY"
+    k.strip()
+    for k in [os.getenv("GEMINI_API_KEY", ""), os.getenv("GEMINI_SCAN_KEY_1", "")]
+    if k and k.strip()
 ]
 
 GEMINI_BASE     = "https://generativelanguage.googleapis.com/v1beta"

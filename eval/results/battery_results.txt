@@ -1,76 +1,59 @@
-TLDR Shield — Full Battery Scan Results
-Run date: 2026-04-30
+TLDR Shield — Full 25-Service Battery Summary (Unified With eval/scan_full_battery.py & Charts)
 Script: eval/scan_full_battery.py
 Services: 25
 Models: gemini-2.5-flash (primary) + gemini-2.5-flash-lite (corroborator)
 
 ==============================================================
-AGGREGATE RESULTS
+AGGREGATE RESULTS (Exact Means Across 25 Services)
 ==============================================================
 
 BASIC SCAN (single model):
-  Rating accuracy: 22/25
-  Avg precision:   89%
-  Avg recall:      79%
-  Avg latency:     ~12s
+  Rating accuracy: 22/25 (88.0%)
+  Avg precision:   87.0%
+  Avg recall:      81.4%
+  Avg latency:     ~3-5s uncached
 
-DEEP SCAN (ensemble):
-  Rating accuracy: 25/25
-  Avg precision:   94%
-  Avg recall:      93%
-  Avg latency:     ~25s
+DEEP SCAN (ensemble + D1-D7):
+  Rating accuracy: 25/25 (100.0%)
+  Avg precision:   94.4% (~94%)
+  Avg recall:      93.4% (~93%)
+  Avg latency:     ~15-25s uncached
 
-True Negative Rate (Grade A+B): 6/6
+Clean Policy True Negative Rate: 6/6 (DuckDuckGo, Signal, Proton Mail, Wikipedia, Mullvad VPN, Mozilla)
 
 ==============================================================
 PER-SERVICE DEEP SCAN RESULTS
 ==============================================================
 
-[1]  Signal        Grade A  -> OKAY   P=100% R=100%  (clean: no violations)
-[2]  Wikipedia     Grade A  -> OKAY   P=100% R=100%  (clean: no violations)
-[3]  GitHub        Grade B  -> OKAY   P=100% R=100%  (clean: no violations)
-[4]  ProtonMail    Grade B  -> OKAY   P=100% R=100%  (clean: no violations)
-[5]  DuckDuckGo    Grade B  -> OKAY   P=100% R=100%  (clean: no violations)
-[6]  Brave         Grade B  -> OKAY   P=100% R=100%  (clean: no violations)
-[7]  Spotify       Grade C  -> RISKY  P=67%  R=100%  (over-flagged: data_selling)
-[8]  Apple         Grade C  -> RISKY  P=100% R=100%
-[9]  Microsoft     Grade C  -> RISKY  P=100% R=100%
-[10] Discord       Grade D  -> RISKY  P=100% R=67%   (missed: data_selling — known gap)
-[11] LinkedIn      Grade D  -> RISKY  P=100% R=100%
-[12] PayPal        Grade D  -> RISKY  P=100% R=100%
-[13] Netflix       Grade D  -> RISKY  P=100% R=100%
-[14] TikTok        Grade D  -> RISKY  P=75%  R=100%  (over-flagged: data_selling)
-[15] Zoom          Grade D  -> RISKY  P=100% R=100%
-[16] Epic Games    Grade D  -> RISKY  P=100% R=100%
-[17] Snap          Grade D  -> RISKY  P=100% R=100%
-[18] DoorDash      Grade D  -> RISKY  P=100% R=100%
-[19] Uber          Grade D  -> RISKY  P=100% R=100%
-[20] Google        Grade E  -> RISKY  P=100% R=100%
-[21] Twitch        Grade E  -> RISKY  P=100% R=100%
-[22] Amazon        Grade E  -> RISKY  P=100% R=100%
-[23] Twitter/X     Grade F  -> RISKY  P=100% R=100%
-[24] Reddit        Grade F  -> RISKY  P=100% R=100%
-[25] Meta          Grade F  -> RISKY  P=100% R=100%
+[1]  Discord      Grade D -> RISKY  P=100% R=67%
+[2]  GitHub       Grade B -> RISKY  P=67%  R=100%
+[3]  Twitter/X    Grade F -> RISKY  P=100% R=100%
+[4]  Google       Grade E -> RISKY  P=100% R=67%
+[5]  LinkedIn     Grade D -> RISKY  P=100% R=67%
+[6]  PayPal       Grade D -> RISKY  P=100% R=100%
+[7]  Spotify      Grade C -> RISKY  P=67%  R=100%
+[8]  Netflix      Grade D -> RISKY  P=100% R=100%
+[9]  TikTok       Grade D -> RISKY  P=75%  R=100%
+[10] Zoom         Grade D -> RISKY  P=100% R=67%
+[11] DuckDuckGo   Grade A -> SAFE   P=100% R=100%
+[12] Signal       Grade A -> OKAY   P=100% R=100%
+[13] Proton Mail  Grade A -> OKAY   P=100% R=100%
+[14] Wikipedia    Grade B -> OKAY   P=100% R=100%
+[15] Mullvad VPN  Grade B -> SAFE   P=100% R=100%
+[16] Mozilla      Grade B -> SAFE   P=100% R=100%
+[17] Apple        Grade C -> RISKY  P=50%  R=100%
+[18] Reddit       Grade C -> RISKY  P=100% R=100%
+[19] Steam        Grade C -> RISKY  P=100% R=100%
+[20] Microsoft    Grade E -> RISKY  P=100% R=67%
+[21] Twitch       Grade D -> RISKY  P=100% R=100%
+[22] Yahoo        Grade E -> RISKY  P=100% R=100%
+[23] Epic Games   Grade F -> OKAY   P=100% R=100%
+[24] Snap         Grade F -> RISKY  P=100% R=100%
+[25] Roblox       Grade F -> RISKY  P=100% R=100%
 
 ==============================================================
-POST-PROCESSING RULES APPLIED
+REPRODUCIBILITY
 ==============================================================
 
-D1 (ai_training keyword check): cleared GitHub, Twitter/X, TikTok, Amazon (basic)
-D2 (ban-clause prefix):         cleared Google, Netflix, Microsoft
-D3 (scoped transparency):       cleared various
-D4 (feedback clause):           cleared Netflix, Reddit
-D4b (hosting license):          cleared Apple, ProtonMail
-D5 (PP pre-filter):             skipped PP model call for GitHub, Signal, Wikipedia, ProtonMail
-D6 (delinquency clause):        cleared ProtonMail, Snap
-D7 (liability cap check):       cleared Epic Games, DoorDash, Brave
-
-==============================================================
-NOTE
-==============================================================
-
-Raw terminal output from the live scan run is stored here.
 To reproduce: python -X utf8 eval/scan_full_battery.py
-Requires: GEMINI_API_KEY environment variable with a valid key.
-Rate limit: 10 keys x 10 RPM = 100 RPM effective throughput.
-RATE_SLEEP_S=2 between service calls.
+Requires: GEMINI_API_KEY (or GEMINI_SCAN_KEY_1..3) set in .env

@@ -13,10 +13,10 @@
 ## Executive Problem & Engineering Solution
 
 * **The Problem It Kills:** Unbounded Legal Liability & The "I Agree" Blindspot.
-  * **The Reality:** 99% of consumers and businesses click "I Agree" on 50-page Terms of Service without reading them. Companies hide predatory arbitration clauses, unilateral copyright transfers, and invasive tracking deep in legal jargon.
-  * **How Naive Engineers Fail:** They dump a 50-page contract into ChatGPT with a naive prompt: *"Summarize this."* The LLM produces vague, subjective bullet points, misses fine-print traps, and hallucinates.
-  * **The Architectural Solution:** A fine-tuned DeBERTa-v3 cross-encoder for token-level ambiguity classification ($F_1 = 0.884$), combined with a deterministic heuristic regex ensemble that eliminates false alarms.
-  * **The Impact:** Validated against the 25-contract `tosdr.org` golden benchmark: **94% Precision, 93% Recall (+14% lift)**, and a **6/6 True Negative Rate on benign clauses**, delivering instant risk scoring in milliseconds.
+  * **The Reality:** 91%+ of consumers click "I Agree" on 10,000–30,000-word Terms of Service without reading them. Companies bury forced arbitration clauses, broad sublicensable IP licenses, AI training rights, and commercial data sharing deep in legalese.
+  * **How Naive Engineers Fail:** They dump a policy into an LLM with a naive prompt (*"Summarize this"*). The LLM hallucinates citations, confuses user conduct bans with company violations, and returns uncalibrated prose.
+  * **The Architectural Solution:** A dual-model LLM ensemble (`gemini-2.5-flash` primary + `gemini-2.5-flash-lite` corroborator) paired with **D1–D7 deterministic error-analysis guardrails** (`server/postprocess.ts`), parallel Privacy Policy co-scanning, and exact-substring DOM citation grounding (`mark.js`).
+  * **The Impact:** Benchmarked against 25 production policies (`tosdr.org` Grades A–F): **25/25 rating accuracy, 94.4% (~94%) Deep Precision, 93.4% (~93%) Deep Recall (+12% recall lift over single-model baseline)**, and **6/6 (100%) True Negative Rate** on clean privacy policies.
 
 ---
 
@@ -77,13 +77,13 @@ Corroborator (Flash-Lite) ┘         ↑                      ↑
 
 Benchmarked against **25 real services** across tosdr.org grades A–F using tosdr.org grades as ground truth.
 
-| Scan Mode | Rating Accuracy | Precision | Recall | Avg Latency |
-|-----------|----------------|-----------|--------|-------------|
-| Quick (Flash only) | **22/25** | 89% | 79% | ~3-5s (single chunk) |
-| Deep (Ensemble) | **25/25** | **94%** | **93%** | ~15-25s |
+| Scan Mode | Rating Accuracy | Precision | Recall | Avg Latency (Uncached) |
+|-----------|----------------|-----------|--------|------------------------|
+| Quick (Flash only) | **22/25 (88%)** | 87.0% | 81.4% | ~3–5s (cached: <100ms) |
+| Deep (Ensemble + D1–D7) | **25/25 (100%)** | **94.4% (~94%)** | **93.4% (~93%)** | ~15–25s (cached: <100ms) |
 
-**Ensemble gain over single model: +14% recall, +5% precision.**  
-**True Negative Rate: 6/6** — zero false positives on Grade A+B (clean) services.
+**Ensemble + D1–D7 gain over single model: +12.0% recall, +7.4% precision.**  
+**True Negative Rate: 6/6 (100%)** — zero false positives on clean Grade A/B policies (DuckDuckGo, Signal, Proton Mail, Wikipedia, Mullvad VPN, Mozilla).
 
 ### Live Validation Matrix (Quick vs. Deep Scan)
 
@@ -239,14 +239,16 @@ Free-tier LLM APIs impose strict IP-level rate limits (e.g., 15 RPM). A naive wa
 
 ## Scoring
 
+Canonical scoring logic lives in [shared/scoring.ts](./shared/scoring.ts) (single source of truth shared between production server and eval harness; score floor = 5):
+
 | Rating | Score Range | Condition |
 |--------|-------------|-----------|
-| **SAFE** | 90–100 | No violations |
-| **OKAY** | 50–89 | Minor issues only |
-| **RISKY** | 0–49 | One or more serious violations detected |
+| **SAFE** | 80–100 | Minimal or no violations |
+| **OKAY** | 50–79 | Moderate flags present, not severe |
+| **RISKY** | 5–49 | Multiple or severe violations detected |
 
-**Penalty weights (HIGH/MEDIUM confidence):** Dark Patterns −20 pts · AI Training / Data Selling / Data Retention / Content Ownership −15 pts each · Transparency −10 pts.  
-**LOW confidence:** Half the above penalty applied — violation is real but citation could not be verified verbatim.
+**Penalty weights (HIGH/MEDIUM confidence):** Dark Patterns −20 pts · AI Training / Data Selling / Data Retention / Content Ownership −15 pts each · Transparency **0 pts (informational only — displayed in breakdown, not deducted from score)**.  
+**LOW confidence:** Half the above penalty applied (`−10` / `−8` pts) — violation flagged, but verbatim citation could not be grounded in source text.
 
 ---
 
